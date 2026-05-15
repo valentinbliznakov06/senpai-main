@@ -1,6 +1,6 @@
 package bg.senpai_main.controllerTests;
 
-import bg.senpai_main.configs.JwtFilter;
+import bg.senpai_main.configs.JwtAuthenticationFilter;
 import bg.senpai_main.configs.JwtUtil;
 import bg.senpai_main.dtos.commentDtos.CommentAddRequestDto;
 import bg.senpai_main.dtos.commentDtos.CommentChangeRequestDto;
@@ -48,7 +48,7 @@ public class CommentControllerTest {
     @MockBean private AnimeService animeService;
     @MockBean private EpisodeService episodeService;
     @MockBean private MemberService memberService;
-    @MockBean private JwtFilter jwtFilter;
+    @MockBean private JwtAuthenticationFilter jwtAuthenticationFilter;
     @MockBean private JwtUtil jwtUtil;
 
     @Test

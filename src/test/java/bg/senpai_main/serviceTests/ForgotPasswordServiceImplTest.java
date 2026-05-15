@@ -2,7 +2,6 @@ package bg.senpai_main.serviceTests;
 
 import bg.senpai_main.repositories.ForgotPasswordTokenRepository;
 import bg.senpai_main.services.MemberService;
-import bg.senpai_main.services.impl.ForgotPasswordImpl;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;

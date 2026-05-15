@@ -17,37 +17,11 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
-public class MemberData implements UserDetails {
-    private final Member member;
-
-    public MemberData(Member member) {
-        this.member = member;
-    }
-
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + member.getRole().name()));
-    }
-
-    @Override
-    public String getPassword() {
-        return member.getPassword();
-    }
-
-    @Override
-    public String getUsername() {
-        return member.getUsername();
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return member.isActive();
-    }
-
-    public UUID getId(){
-        return member.getId();
-    }
-
-
+public class MemberData {
+    private UUID userId;
+    private String username;
+    private List<SimpleGrantedAuthority> roles;
 }

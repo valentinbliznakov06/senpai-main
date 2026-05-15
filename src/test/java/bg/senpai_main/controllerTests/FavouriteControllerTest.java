@@ -1,6 +1,6 @@
 package bg.senpai_main.controllerTests;
 
-import bg.senpai_main.configs.JwtFilter;
+import bg.senpai_main.configs.JwtAuthenticationFilter;
 import bg.senpai_main.configs.JwtUtil;
 import bg.senpai_main.dtos.FavoriteAddRequestDto;
 import bg.senpai_main.entities.Anime;
@@ -21,7 +21,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.UUID;
@@ -44,7 +43,7 @@ public class FavouriteControllerTest {
     @MockBean
     private MemberService memberService;
     @MockBean
-    private JwtFilter wtFilter;
+    private JwtAuthenticationFilter wtFilter;
     @MockBean
     private JwtUtil jwtUtil;
 

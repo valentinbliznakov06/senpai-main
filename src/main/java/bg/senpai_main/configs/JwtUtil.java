@@ -2,13 +2,10 @@ package bg.senpai_main.configs;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
-import java.security.Signature;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -43,8 +40,16 @@ public class JwtUtil {
         return claims;
     }
 
-    public String extractUsername(Claims claims){
+    public String extractUserId(Claims claims){
         return claims.getSubject();
+    }
+
+    public String extractUsername(Claims claims){
+        return claims.get("username", String.class);
+    }
+
+    public Object getRoles(Claims claims){
+        return claims.get("roles");
     }
 
     public boolean isValidToken(Claims claims, String username){

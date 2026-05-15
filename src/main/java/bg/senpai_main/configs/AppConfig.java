@@ -29,9 +29,9 @@ public class AppConfig {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
 
-        mapper.findAndRegisterModules(); // автоматично регистрира JavaTimeModule и т.н.
+        mapper.findAndRegisterModules();
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        mapper.enable(SerializationFeature.INDENT_OUTPUT); // pretty print
+        mapper.enable(SerializationFeature.INDENT_OUTPUT);
 
 
         return mapper;
