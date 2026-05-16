@@ -1,13 +1,14 @@
 package bg.senpai_main.web;
 
 import bg.senpai_main.configs.MemberData;
-import bg.senpai_main.dtos.memberDtos.MemberResponseDto;
+import bg.senpai_main.dtos.AuthorDTO;
 import bg.senpai_main.dtos.commentDtos.*;
 import bg.senpai_main.entities.Comment;
 import bg.senpai_main.responses.CommentsForEpisodeResponseDto;
 import bg.senpai_main.services.CommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -34,23 +35,23 @@ public class CommentController {
                                                                              @RequestParam(defaultValue = "0") int page,
                                                                              @RequestParam(defaultValue = "15") int size){
 
-        Page<Comment> comments = commentService.getCommentsForEpisode(episodeId, page, size);
+        Page<Comment> comments = commentService.getCommentsForEpisode(episodeId, PageRequest.of(Math.max(0, page - 1), Math.max(1, size)));
 
-        List<CommentGetResponseInfoDto> commentGetResponseInfoDtoList = comments.getContent().stream().map(comment -> {
-            MemberResponseDto commentCreator = MemberResponseDto.memberResponseDto(comment.getMember());
-            String content = comment.getContent();
-
-            return CommentGetResponseInfoDto
-                    .builder()
-                    .content(content)
-                    .commentCreator(commentCreator)
-                    .id(comment.getId())
-                    .build();
-        }).toList();
+        List<CommentsGetForEpisodeResponseDto> commentsGetForEpisodeResponseDtoList = comments.getContent()
+                .stream()
+                .map(comment -> CommentsGetForEpisodeResponseDto
+                        .builder()
+                        .content(comment.getContent())
+                        .commentAuthor(AuthorDTO.from(comment.getMember()))
+                        .id(comment.getId())
+                        .createdOn(comment.getCreatedOn())
+                        .episodeId(comment.getEpisodeId())
+                        .build()
+                ).toList();
 
         CommentsForEpisodeResponseDto commentsForEpisodeResponseDto = new CommentsForEpisodeResponseDto(
                 comments,
-                commentGetResponseInfoDtoList,
+                commentsGetForEpisodeResponseDtoList,
                 memberData != null
         );
 
@@ -58,8 +59,9 @@ public class CommentController {
     }
 
     @PostMapping
-    public ResponseEntity<CommentAddResponseDto> addComment(@AuthenticationPrincipal MemberData memberData, @RequestBody CommentAddRequestDto commentDto) {
-        Comment comment = commentService.addComment(memberData.getId(), commentDto);
+    public ResponseEntity<CommentAddResponseDto> addComment(@AuthenticationPrincipal MemberData memberData,
+                                                            @RequestBody CommentAddRequestDto commentDto) {
+        Comment comment = commentService.addComment(memberData.getUserId(), commentDto);
 
         CommentAddResponseDto commentAddResponseDto = CommentAddResponseDto.builder()
                 .success(true)
@@ -77,14 +79,15 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> removeComment(@AuthenticationPrincipal MemberData memberData, @PathVariable("id") UUID id){
-        commentService.removeComment(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<String> removeComment(@AuthenticationPrincipal MemberData memberData, @PathVariable("id") UUID id){
+        commentService.removeComment(memberData.getUserId(), id);
+        return ResponseEntity.ok("Comment entry deleted");
+
     }
 
     @PatchMapping()
     public ResponseEntity<CommentChangeResponseDto> changeComment(@AuthenticationPrincipal MemberData memberData, @RequestBody CommentChangeRequestDto commentChangeRequestDto){
-        Comment comment = commentService.updateComment(memberData.getId(), commentChangeRequestDto);
+        Comment comment = commentService.updateComment(memberData.getUserId(), commentChangeRequestDto);
 
         CommentChangeResponseDto commentChangeResponseDto = CommentChangeResponseDto
                 .builder()

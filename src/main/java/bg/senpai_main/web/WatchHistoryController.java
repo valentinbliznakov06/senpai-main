@@ -1,12 +1,15 @@
 package bg.senpai_main.web;
 
 import bg.senpai_main.configs.MemberData;
-import bg.senpai_main.dtos.WatchHistoryResponseInfoDto;
+import bg.senpai_main.dtos.watchHistoryDto.WatchHistoryResponseInfoDTO;
+import bg.senpai_main.dtos.watchHistoryDto.WatchHistoryUpsertDTO;
+import bg.senpai_main.dtos.watchHistoryDto.WatchHistoryUpsertResponseDTO;
 import bg.senpai_main.entities.WatchHistory;
 import bg.senpai_main.responses.WatchHistoryResponseDto;
 import bg.senpai_main.services.WatchHistoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -27,15 +30,18 @@ public class WatchHistoryController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "5") int size
     ) {
-        Page<WatchHistory> historyPage =
-                watchHistoryService.getHistory(memberData.getId(), page - 1, size);
+        Page<WatchHistory> historyPage = watchHistoryService.getHistory(memberData.getUserId(),
+                        PageRequest.of(
+                                Math.max(0, page - 1),
+                                Math.max(1, size)
+                        )
+                );
 
-        List<WatchHistoryResponseInfoDto> infoList = historyPage.getContent().stream().map(history ->
-                        WatchHistoryResponseInfoDto.builder()
-                                .watchHistoryId(history.getId())
-                                .animeTitle(history.getEpisode().getAnime().getTitle())
-                                .hiAnimeId(history.getEpisode().getAnime().getHiAnimeId())
-                                .episodeNumber(history.getEpisode().getEpisodeNumber())
+        List<WatchHistoryResponseInfoDTO> infoList = historyPage.map(history ->
+                        WatchHistoryResponseInfoDTO.builder()
+                                .id(history.getId())
+                                .hiAnimeId(history.getHiAnimeId())
+                                .animeId(history.getAnimeId())
                                 .updatedOn(history.getUpdatedOn())
                                 .build()
                 ).toList();
@@ -46,18 +52,28 @@ public class WatchHistoryController {
         return ResponseEntity.ok(responseDto);
     }
 
-    @PostMapping()
-    public ResponseEntity<Void> addToHistory(@AuthenticationPrincipal MemberData memberData, @RequestParam UUID episodeId) {
-        watchHistoryService.addOrUpdateHistory(memberData.getId(), episodeId);
-        return ResponseEntity.noContent().build();
+    @PutMapping()
+    public ResponseEntity<WatchHistoryUpsertResponseDTO> addToHistory(@AuthenticationPrincipal MemberData memberData,
+                                                                      @RequestBody WatchHistoryUpsertDTO dto) {
+        WatchHistory watchHistory = watchHistoryService.addOrUpdateHistory(memberData.getUserId(), dto);
+
+        WatchHistoryUpsertResponseDTO dtoResponse = WatchHistoryUpsertResponseDTO.builder()
+                .id(watchHistory.getId())
+                .hiAnimeId(watchHistory.getHiAnimeId())
+                .animeId(watchHistory.getAnimeId())
+                .updatedOn(watchHistory.getUpdatedOn())
+                .build();
+
+
+        return ResponseEntity.ok(dtoResponse);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteEntry(
+    public ResponseEntity<String> deleteEntry(
             @AuthenticationPrincipal MemberData memberData,
             @PathVariable UUID id
     ) {
-        watchHistoryService.delete(id, memberData.getId());
+        watchHistoryService.delete(id, memberData.getUserId());
         return ResponseEntity.ok("History entry deleted");
     }
 
@@ -65,7 +81,7 @@ public class WatchHistoryController {
     public ResponseEntity<?> clearAllHistory(
             @AuthenticationPrincipal MemberData memberData
     ) {
-        watchHistoryService.deleteAll(memberData.getId());
+        watchHistoryService.deleteAll(memberData.getUserId());
         return ResponseEntity.ok("All watch history cleared");
     }
 }

@@ -11,5 +11,7 @@ import java.util.UUID;
 @Builder
 public class CommentChangeResponseDto {
     private UUID commentId;
+    private boolean success;
+    private int statusCode;
     private String newContent;
 }

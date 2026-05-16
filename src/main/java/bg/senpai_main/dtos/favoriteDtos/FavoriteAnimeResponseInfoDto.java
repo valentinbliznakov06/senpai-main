@@ -1,4 +1,4 @@
-package bg.senpai_main.dtos;
+package bg.senpai_main.dtos.favoriteDtos;
 
 import lombok.*;
 
@@ -11,6 +11,6 @@ import java.util.UUID;
 @Builder
 public class FavoriteAnimeResponseInfoDto {
     private UUID id;
-    private String animeTitle;
+    private UUID animeId;
     private String hiAnimeId;
 }

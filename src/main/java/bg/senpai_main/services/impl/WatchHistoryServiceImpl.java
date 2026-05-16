@@ -1,17 +1,16 @@
 package bg.senpai_main.services.impl;
 
-import bg.senpai_main.entities.Anime;
-import bg.senpai_main.entities.Episode;
+import bg.senpai_main.clients.AnimeClient;
+import bg.senpai_main.dtos.watchHistoryDto.WatchHistoryUpsertDTO;
 import bg.senpai_main.entities.Member;
 import bg.senpai_main.entities.WatchHistory;
 import bg.senpai_main.exceptions.EntityNotFoundException;
 import bg.senpai_main.repositories.WatchHistoryRepository;
-import bg.senpai_main.services.EpisodeService;
 import bg.senpai_main.services.MemberService;
 import bg.senpai_main.services.WatchHistoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,42 +22,39 @@ public class WatchHistoryServiceImpl implements WatchHistoryService {
 
     private final WatchHistoryRepository watchHistoryRepository;
     private final MemberService memberService;
-    private final EpisodeService episodeService;
+    private final AnimeClient animeClient;
 
     @Override
-    public void addOrUpdateHistory(UUID memberId, UUID episodeId) {
+    public WatchHistory addOrUpdateHistory(UUID memberId, WatchHistoryUpsertDTO dto) {
         Member member = memberService.findById(memberId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        Episode episode = episodeService.findById(episodeId)
-                .orElseThrow(() -> new EntityNotFoundException("Episode not found"));
+        if(!Boolean.TRUE.equals(animeClient.animeExists(dto.getAnimeId()))){
+            throw new EntityNotFoundException("Episode not found");
+        }
 
         WatchHistory existing = watchHistoryRepository
-                .findByMember_IdAndEpisode_Id(memberId, episodeId)
+                .findByMember_IdAndAnimeId(memberId, dto.getAnimeId())
                 .orElse(null);
 
         if (existing != null) {
             existing.setUpdatedOn(LocalDateTime.now());
-            watchHistoryRepository.save(existing);
+            return watchHistoryRepository.save(existing);
         } else {
             WatchHistory newEntry = WatchHistory.builder()
                     .member(member)
-                    .episode(episode)
+                    .animeId(dto.getAnimeId())
                     .updatedOn(LocalDateTime.now())
+                    .hiAnimeId(dto.getHiAnimeId())
                     .build();
 
-            watchHistoryRepository.save(newEntry);
+            return watchHistoryRepository.save(newEntry);
         }
     }
 
     @Override
-    public Page<WatchHistory> getHistory(UUID memberId, int page, int size) {
-        return watchHistoryRepository.findByMember_Id(memberId, PageRequest.of(page, size));
-    }
-
-    @Override
-    public long countWatched(UUID memberId) {
-        return watchHistoryRepository.countByMember_Id(memberId);
+    public Page<WatchHistory> getHistory(UUID memberId, Pageable pageable) {
+        return watchHistoryRepository.findByMember_Id(memberId, pageable /*PageRequest.of(page, size)*/);
     }
 
     @Override

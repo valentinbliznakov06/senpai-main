@@ -6,7 +6,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "watch_history")
+@Table(name = "watch_history",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {"member_id", "episode_id"}
+        )
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,17 +19,29 @@ import java.util.UUID;
 public class WatchHistory {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "episode_id")
-    private Episode episode;
+    @Column(name = "hi_anime_id", nullable = false)
+    private String hiAnimeId;
+
+    @Column(name = "anime_id", nullable = false)
+    private UUID animeId;
 
     @Column(nullable = false)
-    private LocalDateTime updatedOn = LocalDateTime.now();
+    private LocalDateTime updatedOn;
+
+    @PrePersist
+    public void prePersist() {
+        this.updatedOn = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedOn = LocalDateTime.now();
+    }
 }

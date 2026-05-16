@@ -1,4 +1,4 @@
-package bg.senpai_main.dtos;
+package bg.senpai_main.dtos.favoriteDtos;
 
 import lombok.*;
 

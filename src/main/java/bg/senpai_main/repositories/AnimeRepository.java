@@ -1,6 +1,5 @@
 package bg.senpai_main.repositories;
 
-import bg.senpai_main.entities.Anime;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

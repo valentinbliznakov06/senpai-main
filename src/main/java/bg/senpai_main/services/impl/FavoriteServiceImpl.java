@@ -1,13 +1,12 @@
 package bg.senpai_main.services.impl;
 
-import bg.senpai_main.dtos.FavoriteAddRequestDto;
-import bg.senpai_main.entities.Anime;
+import bg.senpai_main.clients.AnimeClient;
+import bg.senpai_main.dtos.favoriteDtos.FavoriteAddRequestDto;
 import bg.senpai_main.entities.Favorite;
 import bg.senpai_main.entities.Member;
 import bg.senpai_main.exceptions.EntityAlreadyExistException;
 import bg.senpai_main.exceptions.EntityNotFoundException;
 import bg.senpai_main.repositories.FavoriteRepository;
-import bg.senpai_main.services.AnimeService;
 import bg.senpai_main.services.FavoriteService;
 import bg.senpai_main.services.MemberService;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +17,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,20 +27,28 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     private final FavoriteRepository favoriteRepository;
     private final MemberService memberService;
-    private final AnimeService animeService;
+    private final AnimeClient animeClient;
 
     @Override
-    public Favorite addToFavorites(UUID memberId, FavoriteAddRequestDto favoriteAddRequestDto) {
-        Anime anime = animeService.findById(favoriteAddRequestDto.getAnimeId()).orElseThrow(() -> new EntityNotFoundException("Anime not found"));
-        Member member = memberService.findById(memberId).orElseThrow(() -> new EntityNotFoundException("Member not found"));
+    public Favorite addToFavorites(UUID memberId,
+                                   FavoriteAddRequestDto dto) {
 
-        if (favoriteRepository.existsByMemberAndAnime(member, anime)) {
+
+        if (!Boolean.TRUE.equals(animeClient.animeExists(dto.getAnimeId()))) {
+            throw new EntityNotFoundException("Anime not found");
+        }
+
+        Member member = memberService.findById(memberId)
+                .orElseThrow(() -> new EntityNotFoundException("Member not found"));
+
+        if (favoriteRepository.existsByMemberAndAnimeId(member, dto.getAnimeId())) {
             throw new EntityAlreadyExistException("Anime already in favorites!");
         }
 
         Favorite favorite = Favorite.builder()
                 .member(member)
-                .anime(anime)
+                .animeId(dto.getAnimeId())
+                .hiAnimeId(dto.getHiAnimeId())
                 .build();
 
         return favoriteRepository.save(favorite);
@@ -54,16 +60,19 @@ public class FavoriteServiceImpl implements FavoriteService {
                 .orElseThrow(() -> new EntityNotFoundException("Favourite not found"));
 
         if(favorite.getMember().getId().compareTo(memberId) != 0){
-            throw new RuntimeException("unauthorized delete");
+            throw new RuntimeException("Unauthorized delete");
         }
+
         favoriteRepository.delete(favorite);
     }
 
 
-    public Page<Favorite> getFavoritesAnimesByMember(UUID memberId, Integer page, Integer size) {
-        memberService.findById(memberId).orElseThrow(() -> new EntityNotFoundException("Member not found!"));
+    @Override
+    public Page<Favorite> getFavoritesAnimesByMember(UUID memberId, Pageable pageable) {
+        if(memberService.existsById(memberId)){
+            throw new EntityNotFoundException("Member not found!");
+        }
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return favoriteRepository.findByMember_Id(memberId, pageable);
     }
 

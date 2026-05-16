@@ -1,4 +1,4 @@
-package bg.senpai_main.dtos;
+package bg.senpai_main.dtos.watchHistoryDto;
 
 import lombok.*;
 
@@ -10,10 +10,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class WatchHistoryResponseInfoDto {
-    private UUID watchHistoryId;
-    private String animeTitle;
+public class WatchHistoryResponseInfoDTO {
+    private UUID id;
     private String hiAnimeId;
-    private int episodeNumber;
+    private UUID animeId;
     private LocalDateTime updatedOn;
 }

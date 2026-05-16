@@ -11,10 +11,16 @@ import java.util.UUID;
 
 @FeignClient(
         name = "anime-service",
-        url = "${anime.service.url:http://localhost:8081/api/v1/}",
+        url = "${anime.service.url:http://localhost:8081/api/v1}",
         configuration = FeignConfig.class
 )
 public interface AnimeClient {
+
+    @GetMapping("/episode/{episodeId}/exists")
+    Boolean episodeExists(@PathVariable UUID episodeId);
+
+    @GetMapping("/anime/{animeId}/exists")
+    Boolean animeExists(UUID animeId);
 
     @GetMapping("/anime/m3u8Link")
     ResponseEntity<AnimeM3U8LinkDto> getM3u8Link(@RequestParam("url") String animeUrl, @RequestParam("sessionId") String sessionId);
@@ -30,5 +36,7 @@ public interface AnimeClient {
 
     @PostMapping(value = "/subtitles/translation", produces = "application/json")
     ResponseEntity<TranslateSubtitleResponseDto> translateSubtitles(@RequestBody TranslateSubtitleRequestDto translateSubtitleRequestDto);
+
+
 }
 

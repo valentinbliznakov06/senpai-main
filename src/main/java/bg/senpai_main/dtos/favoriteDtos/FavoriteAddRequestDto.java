@@ -1,4 +1,4 @@
-package bg.senpai_main.dtos;
+package bg.senpai_main.dtos.favoriteDtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,4 +13,5 @@ import java.util.UUID;
 @AllArgsConstructor
 public class FavoriteAddRequestDto {
     private UUID animeId;
+    private String hiAnimeId;
 }

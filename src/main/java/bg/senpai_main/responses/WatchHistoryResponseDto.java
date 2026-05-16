@@ -1,6 +1,6 @@
 package bg.senpai_main.responses;
 
-import bg.senpai_main.dtos.WatchHistoryResponseInfoDto;
+import bg.senpai_main.dtos.watchHistoryDto.WatchHistoryResponseInfoDTO;
 import bg.senpai_main.entities.WatchHistory;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,9 +11,9 @@ import java.util.List;
 @Getter
 @Setter
 public class WatchHistoryResponseDto extends GlobalContentResponseDto<WatchHistory> {
-    private List<WatchHistoryResponseInfoDto> watchHistoryResponseInfoDtoList;
+    private List<WatchHistoryResponseInfoDTO> watchHistoryResponseInfoDtoList;
 
-    public WatchHistoryResponseDto(Page<WatchHistory> page, List<WatchHistoryResponseInfoDto> watchHistoryResponseInfoDtoList) {
+    public WatchHistoryResponseDto(Page<WatchHistory> page, List<WatchHistoryResponseInfoDTO> watchHistoryResponseInfoDtoList) {
         super(page);
         this.watchHistoryResponseInfoDtoList = watchHistoryResponseInfoDtoList;
     }

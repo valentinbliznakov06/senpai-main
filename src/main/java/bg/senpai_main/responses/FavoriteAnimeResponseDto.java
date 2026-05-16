@@ -1,6 +1,6 @@
 package bg.senpai_main.responses;
 
-import bg.senpai_main.dtos.FavoriteAnimeResponseInfoDto;
+import bg.senpai_main.dtos.favoriteDtos.FavoriteAnimeResponseInfoDto;
 import bg.senpai_main.entities.Favorite;
 import lombok.Getter;
 import lombok.Setter;

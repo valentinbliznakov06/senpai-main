@@ -1,7 +1,6 @@
 package bg.senpai_main.repositories;
 
 
-import bg.senpai_main.entities.ForgotPasswordToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
