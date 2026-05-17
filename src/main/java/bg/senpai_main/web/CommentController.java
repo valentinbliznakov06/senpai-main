@@ -31,32 +31,18 @@ public class CommentController {
 
     @GetMapping
     public ResponseEntity<CommentsForEpisodeResponseDto> getCommentsForEpisode(@AuthenticationPrincipal MemberData memberData,
-                                                                             @RequestParam("episodeId") UUID episodeId,
-                                                                             @RequestParam(defaultValue = "0") int page,
-                                                                             @RequestParam(defaultValue = "15") int size){
+                                                                               @RequestParam("episodeId") UUID episodeId,
+                                                                               @RequestParam(defaultValue = "0") int page,
+                                                                               @RequestParam(defaultValue = "15") int size){
 
-        Page<Comment> comments = commentService.getCommentsForEpisode(episodeId, PageRequest.of(Math.max(0, page - 1), Math.max(1, size)));
+        CommentsForEpisodeResponseDto commentsForEpisodeResponseDto =
+                commentService.getCommentsForEpisode(episodeId, PageRequest.of(Math.max(0, page - 1), Math.max(1, size)));
 
-        List<CommentsGetForEpisodeResponseDto> commentsGetForEpisodeResponseDtoList = comments.getContent()
-                .stream()
-                .map(comment -> CommentsGetForEpisodeResponseDto
-                        .builder()
-                        .content(comment.getContent())
-                        .commentAuthor(AuthorDTO.from(comment.getMember()))
-                        .id(comment.getId())
-                        .createdOn(comment.getCreatedOn())
-                        .episodeId(comment.getEpisodeId())
-                        .build()
-                ).toList();
-
-        CommentsForEpisodeResponseDto commentsForEpisodeResponseDto = new CommentsForEpisodeResponseDto(
-                comments,
-                commentsGetForEpisodeResponseDtoList,
-                memberData != null
-        );
+         commentsForEpisodeResponseDto.setUserLogged(memberData != null);
 
         return ResponseEntity.ok(commentsForEpisodeResponseDto);
     }
+
 
     @PostMapping
     public ResponseEntity<CommentAddResponseDto> addComment(@AuthenticationPrincipal MemberData memberData,

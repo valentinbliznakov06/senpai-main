@@ -57,12 +57,10 @@ public class SecurityConfig {
                                 "/api/v1/anime/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST,
-                                "/api/v1/anime/**",
-                                "/api/v1/episode/**",
-                                "/api/v1/member/**",
-                                "/api/v1/forgot-password/**"
+                                "/api/v1/comment/**",
+                                "/api/v1/favourite",
+                                "/api/v1/history//**"
                         ).permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

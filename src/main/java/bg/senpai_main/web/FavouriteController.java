@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -29,8 +28,9 @@ public class FavouriteController {
     @GetMapping
     public ResponseEntity<?> getFavAnime(@AuthenticationPrincipal MemberData memberData,
                                          @RequestParam(defaultValue = "1") int page,
-                                         @RequestParam(defaultValue = "5") int size){
-        Page<Favorite> favorites = favoriteService.getFavoritesAnimesByMember(
+                                         @RequestParam(defaultValue = "5") int size) {
+
+        FavoriteAnimeResponseDto responseDto = favoriteService.getFavoritesAnimesByMember(
                 memberData.getUserId(),
                 PageRequest.of(
                         Math.max(0, page - 1),
@@ -38,26 +38,9 @@ public class FavouriteController {
                         Sort.by("id").descending())
         );
 
-        List<FavoriteAnimeResponseInfoDto> animeList = favorites.map(favorite -> {
-            UUID id = favorite.getId();
-            UUID animeId = favorite.getAnimeId();
-            String hiAnimeId = favorite.getHiAnimeId();
-
-            return FavoriteAnimeResponseInfoDto
-                    .builder()
-                    .animeId(animeId)
-                    .hiAnimeId(hiAnimeId)
-                    .id(id)
-                    .build();
-        }).toList();
-
-        FavoriteAnimeResponseDto responseDto = new FavoriteAnimeResponseDto(
-                favorites,
-                animeList
-        );
-
         return ResponseEntity.ok(responseDto);
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getFavAnime(@PathVariable UUID id){

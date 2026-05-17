@@ -1,14 +1,18 @@
 package bg.senpai_main.responses;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class GlobalContentResponseDto<T> {
     private Pageable pageable;
+    private int pageNumber;
+    private int pageSize;
     private long totalPages;
     private long totalElements;
     private long number;

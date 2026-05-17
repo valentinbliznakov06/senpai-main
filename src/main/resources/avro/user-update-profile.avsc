@@ -9,11 +9,13 @@
     },
     {
       "name": "username",
-      "type": "string"
+      "type": ["null", "string"],
+      "default": null
     },
     {
       "name": "profilePictureUrl",
-      "type": "string"
+      "type": ["null", "string"],
+      "default": null
     },
     {
       "name": "timestamp",

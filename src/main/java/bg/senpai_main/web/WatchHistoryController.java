@@ -30,24 +30,12 @@ public class WatchHistoryController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "5") int size
     ) {
-        Page<WatchHistory> historyPage = watchHistoryService.getHistory(memberData.getUserId(),
+        WatchHistoryResponseDto responseDto = watchHistoryService.getHistory(memberData.getUserId(),
                         PageRequest.of(
                                 Math.max(0, page - 1),
                                 Math.max(1, size)
                         )
                 );
-
-        List<WatchHistoryResponseInfoDTO> infoList = historyPage.map(history ->
-                        WatchHistoryResponseInfoDTO.builder()
-                                .id(history.getId())
-                                .hiAnimeId(history.getHiAnimeId())
-                                .animeId(history.getAnimeId())
-                                .updatedOn(history.getUpdatedOn())
-                                .build()
-                ).toList();
-
-        WatchHistoryResponseDto responseDto =
-                new WatchHistoryResponseDto(historyPage, infoList);
 
         return ResponseEntity.ok(responseDto);
     }
