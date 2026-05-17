@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "UserUpdatedEvent",
+  "namespace": "com.valka.notification.avro",
+  "fields": [
+    {
+      "name": "userId",
+      "type": "string"
+    },
+    {
+      "name": "username",
+      "type": "string"
+    },
+    {
+      "name": "profilePictureUrl",
+      "type": "string"
+    },
+    {
+      "name": "timestamp",
+      "type": "long"
+    }
+  ]
+}
