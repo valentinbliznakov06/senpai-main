@@ -22,21 +22,5 @@ public interface AnimeClient {
     @GetMapping("/anime/{animeId}/exists")
     Boolean animeExists(UUID animeId);
 
-    @GetMapping("/anime/m3u8Link")
-    ResponseEntity<AnimeM3U8LinkDto> getM3u8Link(@RequestParam("url") String animeUrl, @RequestParam("sessionId") String sessionId);
-
-    @GetMapping(value = "/stream")
-    ResponseEntity<Resource> streamAnime(@RequestParam("vidName") String vidName);
-
-    @PostMapping(value="/anime/video", produces = "application/json")
-    ResponseEntity<VideoCreationResponseDto> createVideo(@RequestBody VideoCreationRequestDto videoCreationRequestDto);
-
-    @PostMapping(value = "/subtitles", produces = "application/json")
-    ResponseEntity<SubtitlesDownloadedResponseDto> downloadSubtitles(@RequestBody SubtitlesDownloadRequestDto subtitlesDownloadRequestDto);
-
-    @PostMapping(value = "/subtitles/translation", produces = "application/json")
-    ResponseEntity<TranslateSubtitleResponseDto> translateSubtitles(@RequestBody TranslateSubtitleRequestDto translateSubtitleRequestDto);
-
-
 }
 
