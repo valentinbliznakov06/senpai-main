@@ -10,29 +10,29 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j // Слагаме това за логването
+@Slf4j
 public class MemberConsumer {
     private final MemberService memberService;
 
     @KafkaListener(topics = "user.upload.pfp", groupId = "senpai-main-group")
     public void consumeUploadPfp(UserUploadPfPEvent event){
-        log.info("📥 [Kafka] Получено събитие 'user.upload.pfp' за потребител ID: {}", event.getUserId());
+        log.info("[Kafka] Got event for 'user.upload.pfp' for user ID: {}", event.getUserId());
         try {
             memberService.setPfp(event);
-            log.info("✅ [Kafka] Успешно обновена профилна снимка за потребител ID: {}", event.getUserId());
+            log.info("[Kafka] Successfully updated pfp for ID: {}", event.getUserId());
         } catch (Exception e) {
-            log.error("❌ [Kafka] Грешка при обработка на 'user.upload.pfp' за потребител ID: {}. Грешка: {}", event.getUserId(), e.getMessage(), e);
+            log.error("[Kafka] Error at processing 'user.upload.pfp' for user: {}. Грешка: {}", event.getUserId(), e.getMessage(), e);
         }
     }
 
     @KafkaListener(topics = "user.registered", groupId = "senpai-main-group")
     public void consumeUserRegistered(UserRegisteredEvent event){
-        log.info("📥 [Kafka] Получено събитие 'user.registered' за потребител: {}", event.getUsername());
+        log.info("[Kafka] Got event for 'user.registered' за потребител: {}", event.getUsername());
         try {
             memberService.createMember(event);
-            log.info("✅ [Kafka] Успешно създаден нов член в базата: {}", event.getUsername());
+            log.info("[Kafka] Successfully created member: {}", event.getUsername());
         } catch (Exception e) {
-            log.error("❌ [Kafka] Грешка при обработка на 'user.registered' за потребител: {}. Грешка: {}", event.getUsername(), e.getMessage(), e);
+            log.error("[Kafka] Error at processing 'user.registered' for user: {}. Грешка: {}", event.getUsername(), e.getMessage(), e);
         }
     }
 }
