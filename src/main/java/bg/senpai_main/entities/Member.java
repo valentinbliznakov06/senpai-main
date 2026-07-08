@@ -19,7 +19,7 @@ import java.util.UUID;
 public class Member {
 
     @Id
-    private UUID id; // същото UUID от identity-service
+    private UUID id;
 
     private String username;
     private String profilePictureUrl;
