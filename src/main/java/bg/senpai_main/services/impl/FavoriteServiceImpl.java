@@ -1,11 +1,10 @@
 package bg.senpai_main.services.impl;
 
 import bg.senpai_main.clients.AnimeClient;
-import bg.senpai_main.configs.RedisConfig;
 import bg.senpai_main.configs.RedisValue;
 import bg.senpai_main.dtos.PageResponse;
 import bg.senpai_main.dtos.favoriteDtos.FavoriteAddRequestDto;
-import bg.senpai_main.dtos.favoriteDtos.FavoriteAnimeResponseInfoDto; // Увери се, че импортът е тук
+import bg.senpai_main.dtos.favoriteDtos.FavoriteAnimeResponseInfoDto;
 import bg.senpai_main.entities.Favorite;
 import bg.senpai_main.entities.Member;
 import bg.senpai_main.exceptions.EntityAlreadyExistException;
@@ -18,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.StringRedisTemplate; // Инжектираме го за лазерното триене
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final MemberService memberService;
     private final AnimeClient animeClient;
-    private final StringRedisTemplate redisTemplate; // Добавено
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public Favorite addToFavorites(UUID memberId, FavoriteAddRequestDto dto) {
